@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>THE LAST 30 MINUTES — Problem-Solving Escape Game</title>
+<style>
+:root{--bg:#0b1020;--panel:#151e33;--panel2:#1d2943;--ink:#f4f6fb;--muted:#b6c1d5;--cyan:#62e6df;--gold:#ffd479;--red:#ff7777;--green:#8ce3a2}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 80% 0%,#26365b 0,#0b1020 42%);color:var(--ink);font:16px/1.6 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+main{max-width:980px;margin:auto;padding:28px 18px 70px}.top{display:flex;justify-content:space-between;align-items:center;gap:12px;color:var(--muted);font-size:.9rem}
+.pill{border:1px solid #53617b;border-radius:999px;padding:5px 12px}.hero{padding:55px 0 34px}.eyebrow{color:var(--cyan);letter-spacing:.18em;text-transform:uppercase;font-size:.8rem;font-weight:800}
+h1{font-size:clamp(2.6rem,8vw,5.4rem);line-height:.98;letter-spacing:-.06em;margin:12px 0 18px}.hero p{max-width:690px;color:var(--muted);font-size:1.12rem}
+h2{font-size:1.8rem;line-height:1.15;margin:0 0 12px}h3{margin:0 0 8px}.panel{background:linear-gradient(145deg,var(--panel),#11192b);border:1px solid #34425e;border-radius:20px;padding:24px;margin:18px 0;box-shadow:0 18px 55px #0003}
+.scene{display:grid;grid-template-columns:1.1fr .9fr;gap:18px;align-items:stretch}.art{min-height:220px;border-radius:15px;background:linear-gradient(145deg,#293b5c,#111827);display:flex;align-items:center;justify-content:center;text-align:center;padding:24px;font-size:4rem;position:relative;overflow:hidden}
+.art:after{content:"";position:absolute;width:230px;height:230px;border:1px solid #ffffff20;border-radius:50%;right:-65px;bottom:-110px;box-shadow:0 0 0 28px #ffffff08,0 0 0 58px #ffffff05}
+.art small{display:block;font-size:.85rem;color:#d7e2f5;letter-spacing:.12em;text-transform:uppercase}
+.meta{display:flex;gap:10px;flex-wrap:wrap;margin:15px 0}.meta span{background:#263653;border-radius:8px;padding:5px 10px;color:#dce7f8;font-size:.85rem}
+button{border:0;border-radius:11px;padding:12px 18px;font:inherit;font-weight:750;cursor:pointer;background:var(--cyan);color:#07141c;transition:.15s}
+button:hover{transform:translateY(-1px);filter:brightness(1.05)}button.secondary{background:#2b3a57;color:var(--ink);border:1px solid #53617b}button:disabled{opacity:.45;cursor:not-allowed;transform:none}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:20px}.question{font-weight:750;font-size:1.12rem;margin:18px 0 10px}
+.options{display:grid;gap:10px}.option{display:flex;gap:12px;align-items:flex-start;text-align:left;width:100%;background:#202d47;color:var(--ink);border:1px solid #435371;padding:14px;border-radius:12px;font-weight:550}.option.selected{border-color:var(--cyan);background:#193c48}.option.correct{border-color:var(--green)}.option.wrong{border-color:var(--red)}
+.feedback{padding:14px 16px;border-radius:12px;margin-top:14px;background:#202d47;border-left:4px solid var(--gold)}.feedback.good{border-color:var(--green)}.feedback.bad{border-color:var(--red)}
+.progress{height:8px;background:#28344b;border-radius:99px;overflow:hidden;margin:12px 0 22px}.progress div{height:100%;background:var(--cyan);width:0;transition:width .3s}
+.clue{background:#10182a;border:1px dashed #65738e;border-radius:12px;padding:14px;margin:10px 0;color:#dce5f4}.clue b{color:var(--gold)}
+.matrix{width:100%;border-collapse:collapse;margin:15px 0;font-size:.95rem}.matrix th,.matrix td{border-bottom:1px solid #3a4964;padding:11px;text-align:left}.matrix th{color:var(--cyan)}
+.small{font-size:.9rem;color:var(--muted)}.hidden{display:none!important}.timer{font-variant-numeric:tabular-nums;color:var(--gold);font-weight:800}
+footer{color:var(--muted);font-size:.85rem;margin-top:35px;border-top:1px solid #34425e;padding-top:20px}
+a{color:var(--cyan)}.tag{color:var(--cyan);font-size:.8rem;letter-spacing:.12em;text-transform:uppercase;font-weight:800}
+@media(max-width:700px){.scene{grid-template-columns:1fr}.art{min-height:160px}.panel{padding:18px}.top{align-items:flex-start}}
+@media print{body{background:white;color:#111}.panel{box-shadow:none;background:white;color:#111;border:1px solid #aaa}.small,.hero p,footer{color:#444}button{display:none}}
+</style>
+</head>
+<body>
+<main>
+ <div class="top"><span>UNIVERSITY LEARNING LAB · PROBLEM SOLVING</span><span class="pill">INTERACTIVE ESCAPE GAME</span></div>
+ <section class="hero">
+  <div class="eyebrow">A 5-minute learning experience</div>
+  <h1>THE LAST<br><span style="color:var(--cyan)">30 MINUTES</span></h1>
+  <p>Your final group project has vanished from the shared university drive. The deadline is midnight. Follow the clues, solve three challenges and recover the project in time.</p>
+  <div class="meta"><span>⏱ 23:30 → 00:00</span><span>🧩 3 challenges</span><span>🎓 For university students</span></div>
+  <button id="startBtn">START THE MISSION →</button>
+ </section>
+
+ <section id="game" class="hidden">
+  <div class="top"><span id="stageLabel">CHALLENGE 1 OF 3</span><span class="timer" id="clock">30:00 UNTIL DEADLINE</span></div>
+  <div class="progress"><div id="bar"></div></div>
+
+  <article id="challenge1" class="panel">
+   <div class="scene">
+    <div><div class="tag">Challenge 1 · Investigate</div><h2>What really happened?</h2>
+     <p>At 11:30 PM, the students open the shared university drive. The project folder is empty. Before taking action, they must identify the root cause.</p>
+     <div class="clue"><b>CLUE 1</b> — The shared folder is empty.</div>
+     <div class="clue"><b>CLUE 2</b> — A red cloud icon appears beside the message “SYNC PAUSED”.</div>
+     <div class="clue"><b>CLUE 3</b> — The laptop still contains a local file named <b>FINAL_PROJECT_v7</b>.</div>
+     <div class="clue"><b>CLUE 4</b> — A handwritten note says: “Paused sync during the group meeting.”</div>
+    </div>
+    <div class="art">💻☁️<small>the mysterious desk</small></div>
+   </div>
+   <p class="question">Use the 5 Whys mindset: what is the most likely root cause?</p>
+   <div class="options" data-group="q1">
+    <button class="option" data-answer="a">A. The project was permanently deleted.</button>
+    <button class="option" data-answer="b">B. The project was saved locally but never uploaded because synchronisation was paused.</button>
+    <button class="option" data-answer="c">C. The university server crashed.</button>
+    <button class="option" data-answer="d">D. Someone stole the USB drive.</button>
+   </div>
+   <div id="feedback1" class="feedback hidden" aria-live="polite"></div>
+   <div class="actions"><button id="check1">CHECK ANSWER</button><button id="next1" class="hidden">CONTINUE TO CHALLENGE 2 →</button></div>
+  </article>
+
+  <article id="challenge2" class="panel hidden">
+   <div class="scene">
+    <div><div class="tag">Challenge 2 · Explore</div><h2>Where can we find it?</h2>
+     <p>The students now know the likely cause. They need to generate possible recovery routes before choosing one.</p>
+     <div class="clue"><b>USB BACKUP</b> — Saved at 11:18 PM.</div>
+     <div class="clue"><b>EMAIL DRAFT</b> — Attachment saved at 10:40 PM.</div>
+     <div class="clue"><b>CLOUD RECYCLE BIN</b> — Possible earlier version from 10:10 PM.</div>
+     <div class="clue"><b>REMINDER</b> — “Always keep more than one backup!”</div>
+    </div>
+    <div class="art">🔎📁<small>the evidence room</small></div>
+   </div>
+   <p class="question">Select all three realistic recovery options. This is brainstorming: explore alternatives before deciding.</p>
+   <div class="options" data-group="q2">
+    <button class="option" data-answer="a">A. Check the USB backup.</button>
+    <button class="option" data-answer="b">B. Search the email attachment.</button>
+    <button class="option" data-answer="c">C. Restore a file from the cloud recycle bin.</button>
+    <button class="option" data-answer="d">D. Restart the computer and hope the file returns.</button>
+    <button class="option" data-answer="e">E. Create a completely new project.</button>
+   </div>
+   <p class="small">Tip: Select A, B and C, then check your answer.</p>
+   <div id="feedback2" class="feedback hidden" aria-live="polite"></div>
+   <div class="actions"><button id="check2">CHECK ANSWER</button><button id="next2" class="hidden">CONTINUE TO CHALLENGE 3 →</button></div>
+  </article>
+
+  <article id="challenge3" class="panel hidden">
+   <div class="scene">
+    <div><div class="tag">Challenge 3 · Evaluate</div><h2>Which is the best option?</h2>
+     <p>Three recovery routes are available. Compare them objectively. The deadline is approaching, so the students need a complete and reliable file quickly.</p>
+    </div>
+    <div class="art">⚖️📋<small>the final decision</small></div>
+   </div>
+   <table class="matrix">
+    <thead><tr><th>Option</th><th>Last saved</th><th>Completeness / reliability</th><th>Recovery time</th></tr></thead>
+    <tbody>
+     <tr><td>USB backup</td><td>11:18 PM</td><td>Complete · Very reliable</td><td>1 minute</td></tr>
+     <tr><td>Email attachment</td><td>10:40 PM</td><td>Missing latest changes · Moderate</td><td>3 minutes</td></tr>
+     <tr><td>Cloud recycle bin</td><td>10:10 PM</td><td>Older version</td><td>5 minutes</td></tr>
+    </tbody>
+   </table>
+   <p class="question">Which option should they choose?</p>
+   <div class="options" data-group="q3">
+    <button class="option" data-answer="a">A. USB backup.</button>
+    <button class="option" data-answer="b">B. Email attachment.</button>
+    <button class="option" data-answer="c">C. Cloud recycle bin.</button>
+   </div>
+   <div id="feedback3" class="feedback hidden" aria-live="polite"></div>
+   <div class="actions"><button id="check3">CHECK ANSWER</button><button id="finish" class="hidden">RECOVER THE PROJECT →</button></div>
+  </article>
+
+  <article id="success" class="panel hidden">
+   <div class="tag">Mission completed</div><h2 style="font-size:2.5rem">PROJECT RECOVERED! 🎉</h2>
+   <div class="art">💾✅<small>11:57 PM · submitted on time</small></div>
+   <p>The students use the USB backup, restore the latest complete version and submit their work before midnight.</p>
+   <h3>What have you learned?</h3>
+   <ol>
+    <li><b>IDENTIFY — The 5 Whys:</b> investigate the reasons behind a problem and look for its root cause.</li>
+    <li><b>EXPLORE — Brainstorming:</b> generate several possible solutions before choosing one.</li>
+    <li><b>EVALUATE — Decision Matrix:</b> compare alternatives using clear criteria rather than intuition alone.</li>
+   </ol>
+   <p class="feedback good"><b>Remember:</b> Good problem-solving is not about finding the fastest answer. It is about understanding the problem, exploring possibilities and making an informed decision.</p>
+   <p style="font-size:1.2rem;color:var(--gold);font-weight:800">“Every problem contains clues. The key is knowing how to look for them.”</p>
+   <button onclick="location.reload()">PLAY AGAIN ↻</button>
+  </article>
+ </section>
+
+ <section class="panel">
+  <div class="tag">For learners</div><h2>Why does this matter?</h2>
+  <p>Problem-solving is useful in university projects and everyday teamwork. This short game lets you practise three complementary steps: diagnose the issue, generate options and make a reasoned choice.</p>
+  <p class="small">Estimated study time: 4–5 minutes. You can play individually or discuss each decision in a small group.</p>
+ </section>
+
+ <section class="panel">
+  <div class="tag">Credits & academic integrity</div><h2>AI use and references</h2>
+  <p><b>AI-use statement:</b> ChatGPT (OpenAI) was used to help organise, edit and translate the learning material and to generate the HTML/CSS/JavaScript structure for this interactive game. The scenario, clues, answer key and three problem-solving techniques are based on the student's project document. The student should review and verify the final content before submission.</p>
+  <p><b>Other tools:</b> Leonardo AI (image generation) and Meiro (question creation) are mentioned in the planning document as tools explored. They are not used to generate the illustrations or quiz in this HTML version. The visual scenes here are made with text symbols and CSS.</p>
+  <p><b>References and tools:</b></p>
+  <ul>
+   <li>OpenAI. <i>ChatGPT</i>. <a href="https://chatgpt.com/" target="_blank" rel="noopener">https://chatgpt.com/</a></li>
+   <li>Leonardo AI. <a href="https://leonardo.ai/" target="_blank" rel="noopener">https://leonardo.ai/</a></li>
+   <li>Meiro. <a href="https://meiro.cc/" target="_blank" rel="noopener">https://meiro.cc/</a></li>
+   <li>NeoMam Studios. “13 Reasons Why Your Brain Craves Infographics.” <a href="https://neomam.com/interactive/13reasons/" target="_blank" rel="noopener">https://neomam.com/interactive/13reasons/</a></li>
+  </ul>
+  <p class="small">The educational scenario and answer explanations are adapted from the student's supplied document, “Projet individuel.docx”.</p>
+ </section>
+ <footer>THE LAST 30 MINUTES · An interactive problem-solving escape game · Created for educational use.</footer>
+</main>
+<script>
+const start=document.getElementById('startBtn'),game=document.getElementById('game');
+start.addEventListener('click',()=>{game.classList.remove('hidden');start.classList.add('hidden');document.getElementById('challenge1').scrollIntoView({behavior:'smooth'});});
+function selectOptions(group,multi=false){
+ document.querySelectorAll(`[data-group="${group}"] .option`).forEach(btn=>{
+  btn.addEventListener('click',()=>{
+   if(!multi) document.querySelectorAll(`[data-group="${group}"] .option`).forEach(b=>b.classList.remove('selected'));
+   btn.classList.toggle('selected');
+  });
+ });
+}
+selectOptions('q1');selectOptions('q2',true);selectOptions('q3');
+function reveal(id,good,title,body){
+ const box=document.getElementById('feedback'+id);box.classList.remove('hidden','good','bad');box.classList.add(good?'good':'bad');
+ box.innerHTML=`<b>${title}</b><br>${body}`;
+}
+function chosen(group){return [...document.querySelectorAll(`[data-group="${group}"] .option.selected`)].map(x=>x.dataset.answer).sort().join('');}
+document.getElementById('check1').onclick=()=>{
+ const ok=chosen('q1')==='b';reveal(1,ok,ok?'Correct!':'Not quite.', 'The local file still exists, and the “SYNC PAUSED” warning explains why it did not reach the shared drive. The 5 Whys approach reminds us to investigate causes instead of assuming the file was deleted.');
+ if(ok){document.getElementById('next1').classList.remove('hidden');document.getElementById('check1').disabled=true;}
+};
+document.getElementById('next1').onclick=()=>show('challenge2','CHALLENGE 2 OF 3',33);
+document.getElementById('check2').onclick=()=>{
+ const ok=chosen('q2')==='abc';reveal(2,ok,ok?'Excellent brainstorming!':'Try again.', 'The USB backup, email attachment and cloud recycle bin are three plausible paths to investigate. Restarting and recreating the project are not evidence-based recovery options.');
+ if(ok){document.getElementById('next2').classList.remove('hidden');document.getElementById('check2').disabled=true;}
+};
+document.getElementById('next2').onclick=()=>show('challenge3','CHALLENGE 3 OF 3',66);
+document.getElementById('check3').onclick=()=>{
+ const ok=chosen('q3')==='a';reveal(3,ok,ok?'That is the strongest choice.':'Compare the criteria again.', 'The USB backup is the most recent (11:18 PM), complete, very reliable and fastest to recover (one minute). It best meets the deadline and quality requirements.');
+ if(ok){document.getElementById('finish').classList.remove('hidden');document.getElementById('check3').disabled=true;}
+};
+document.getElementById('finish').onclick=()=>{show('success','MISSION COMPLETED',100);document.getElementById('success').scrollIntoView({behavior:'smooth'});};
+function show(id,label,pct){
+ ['challenge1','challenge2','challenge3','success'].forEach(x=>document.getElementById(x).classList.toggle('hidden',x!==id));
+ document.getElementById('stageLabel').textContent=label;document.getElementById('bar').style.width=pct+'%';
+ document.getElementById('game').scrollIntoView({behavior:'smooth'});
+}
+</script>
+</body></html>
